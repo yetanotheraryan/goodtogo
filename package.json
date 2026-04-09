@@ -1,0 +1,28 @@
+{
+  "name": "goodtogo",
+  "version": "0.0.1",
+  "description": "Zero-config dev environment readiness checker. Scans your project and verifies services, ports, env vars, and runtime versions before you hit cryptic errors.",
+  "bin": {
+    "goodtogo": "./bin/cli.js"
+  },
+  "keywords": [
+    "cli",
+    "devtools",
+    "environment",
+    "preflight",
+    "developer-experience",
+    "dx",
+    "docker",
+    "env-check",
+    "readiness"
+  ],
+  "author": "yetanotheraryan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yetanotheraryan/goodtogo"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
