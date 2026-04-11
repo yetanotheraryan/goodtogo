@@ -2,7 +2,7 @@
 
 # goodtogo
 
-**Zero-config dev environment readiness checker. Scans your project and verifies services, ports, env vars, and runtime versions before you hit cryptic errors.**
+> Zero-config dev environment readiness checker. · [website](https://yetanotheraryan.github.io/goodtogo) 
 
 <div>
 

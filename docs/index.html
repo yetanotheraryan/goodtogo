@@ -430,15 +430,74 @@
     h1 { font-size: 48px; }
     .footer { flex-direction: column; gap: 16px; align-items: flex-start; }
   }
+
+  /* ── TOP NAV ── */
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .topnav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .topnav-brand {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  .topnav-links {
+    display: flex;
+    gap: 20px;
+  }
+
+  .topnav-links a {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--border2);
+    padding: 6px 14px;
+    border-radius: 3px;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .topnav-links a:hover {
+    border-color: var(--green);
+    color: var(--green);
+    background: rgba(74,222,128,0.06);
+  }
 </style>
 </head>
 <body>
+
+<nav class="topnav">
+  <div class="wrap topnav-inner">
+    <span class="topnav-brand">goodtogo</span>
+    <div class="topnav-links">
+      <a href="https://github.com/yetanotheraryan/goodtogo" target="_blank">github</a>
+      <a href="https://npmjs.com/package/goodtogo" target="_blank">npm</a>
+    </div>
+  </div>
+</nav>
 
 <div class="wrap">
 
   <!-- HERO -->
   <section class="hero">
-    <div class="badge"><span>v0.1.0</span> · MIT · zero runtime deps</div>
+    <div class="badge"><span>v1.0.0</span> · MIT · zero runtime deps</div>
     <h1>good<em>to</em><br>go.</h1>
     <p class="tagline">
       Zero-config dev environment readiness checker. Scans your project and verifies services, ports, env vars, and runtime versions — before you hit cryptic errors.
