@@ -1,16 +1,20 @@
 <div align="center">
 
-<h1>goodtogo ✅</h1>
+# goodtogo
 
-<p>Zero-config dev environment readiness checker.</p>
+**Zero-config dev environment readiness checker. Scans your project and verifies services, ports, env vars, and runtime versions before you hit cryptic errors.**
 
-<p>
-  <img src="https://img.shields.io/badge/version-0.1.0-4ade80?style=flat-square&labelColor=111111" alt="version">
-  <img src="https://img.shields.io/badge/node-%3E%3D18-4ade80?style=flat-square&labelColor=111111&logo=node.js&logoColor=4ade80" alt="node">
-  <img src="https://img.shields.io/badge/license-MIT-4ade80?style=flat-square&labelColor=111111" alt="license">
-  <img src="https://img.shields.io/badge/zero-dependencies-4ade80?style=flat-square&labelColor=111111" alt="zero deps">
-</p>
-<br>
+<div>
+
+![NPM Version](https://img.shields.io/npm/v/goodtogo?style=flat-square&color=CB3837&label=npm)
+![GitHub package.json version](https://img.shields.io/github/package-json/v/yetanotheraryan/goodtogo?style=flat-square&color=0f172a&label=version)
+![GitHub Repo stars](https://img.shields.io/github/stars/yetanotheraryan/goodtogo?style=flat-square&color=cf0000)
+![GitHub last commit](https://img.shields.io/github/last-commit/yetanotheraryan/goodtogo?style=flat-square&color=6366f1)
+![GitHub contributors](https://img.shields.io/github/contributors/yetanotheraryan/goodtogo?style=flat-square&color=0ea5e9)
+![GitHub forks](https://img.shields.io/github/forks/yetanotheraryan/goodtogo?style=flat-square&color=8b5cf6)
+![GitHub License](https://img.shields.io/github/license/yetanotheraryan/goodtogo?style=flat-square&color=22c55e)
+
+</div>
 
 </div>
 
@@ -33,17 +37,7 @@ $ npx goodtogo
   3 passed · 2 failed · 1 warning
 ```
 
-<br>
-
-## 🤔 why
-
-You clone a repo. You run `npm run dev`. It crashes. You spend 20 minutes figuring out that Redis isn't running, a `.env` key is missing, and your Node version is wrong.
-
-**goodtogo** catches all of that in one shot, before you even start.
-
-<br>
-
-## 📦 install
+## install
 
 ```bash
 npm install -g goodtogo
@@ -55,51 +49,28 @@ or run without installing:
 npx goodtogo
 ```
 
-<br>
-
-## 🔍 what gets checked
+## what gets checked
 
 | file | what's verified |
 |---|---|
-| 📄 `.env.example` | required env vars are present and non-empty in `.env` / `process.env` |
-| 🐳 `docker-compose.yml` | host ports are occupied — services are actually running |
-| 📦 `package.json` | installed node/npm version satisfies the `engines` field |
-| 🐋 `Dockerfile` | runtime versions (node, go, python, java) match what's installed |
+| `.env.example` | required env vars present and non-empty in `.env` / `process.env` |
+| `docker-compose.yml` | host ports occupied — services are running |
+| `package.json` | node/npm version satisfies the `engines` field |
+| `Dockerfile` | runtime versions (node, go, python, java) match what's installed |
 
-<br>
+No config file needed. `goodtogo` auto-detects what your project has and runs only the relevant checks.
 
-## ⚙️ how it works
-
-`goodtogo` walks up from your current directory to find the project root, scans for known config files, and runs all checks in parallel. No config file needed — zero setup.
+## flags
 
 ```
-detect project root
-  └── scan config files
-        ├── .env.example   →  EnvCheck
-        ├── docker-compose →  PortCheck
-        ├── package.json   →  RuntimeCheck
-        └── Dockerfile     →  RuntimeCheck
-
-  all checks run in parallel via Promise.allSettled()
-  results → pretty reporter / --json / --ci exit code
+--ci           exit 1 on any failure
+--json, -j     machine-readable JSON output
+--verbose, -v  show detail on passing checks
+--version, -V  print version
+--help, -h     show help
 ```
 
-<br>
-
-## 🚩 flags
-
-| flag | description |
-|---|---|
-| `--ci` | exit `1` on any failure — for GitHub Actions, Makefile, pre-commit hooks |
-| `--json`, `-j` | machine-readable JSON output, pipe into other tools |
-| `--verbose`, `-v` | show detail on passing checks too, not just failures |
-| `--version`, `-V` | print the installed version |
-| `--help`, `-h` | show help |
-
-<br>
-
-
-### json output for 🤖
+### json output for AI Agents or Bots
 
 ```bash
 goodtogo --json
@@ -107,31 +78,20 @@ goodtogo --json
 
 ```json
 {
-  "summary": {
-    "passed": 3,
-    "failed": 2,
-    "warned": 1
-  },
+  "summary": { "passed": 3, "failed": 2, "warned": 1 },
   "results": [
     { "label": "node runtime", "status": "pass", "detail": "v20.11.0 satisfies >=18" },
-    { "label": "port 5432", "status": "pass", "detail": "port is occupied — service is up" },
     { "label": "JWT_SECRET", "status": "fail", "detail": "not set in .env or environment", "fix": "Add JWT_SECRET=... to your .env file" }
   ]
 }
 ```
 
-<br>
+## requirements
 
-## 🗺️ coming in v0.2.0
+- Node.js `>=18`
+- Zero runtime dependencies
 
-- [ ] 🐳 service check — verify containers are running via `docker ps`
-- [ ] 📋 makefile target detection
-- [ ] 🔧 `--fix` flag — attempt to auto-fix common issues
-- [ ] 👀 watch mode — re-run checks on file change
-
-<br>
-
-## 🤝 contributing
+## contributing
 
 PRs welcome. Open an issue first for anything beyond small fixes.
 
@@ -143,14 +103,6 @@ npm run build
 node bin/cli.js
 ```
 
-<br>
-
-## 📄 license
+## license
 
 MIT © [yetanotheraryan](https://github.com/yetanotheraryan)
-
----
-
-<div align="center">
-<sub>if this saved you time, consider giving it a ⭐</sub>
-</div>
