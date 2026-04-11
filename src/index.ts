@@ -1,5 +1,7 @@
 import { parseArgs } from 'util';
 import { detect } from './detect.js';
+import { parseEnvExample, loadEnv } from './parsers/env';
+import { runEnvCheck } from './checks/env.js';
 
 
 const { values } = parseArgs({
@@ -37,6 +39,7 @@ Options:
 }
 
 const manifest = detect();
+
 if(values.verbose) {
     console.log(`project root: ${manifest.root}`);
     console.log(`found: ${Object.keys(manifest.files).join(', ')}`);
@@ -44,3 +47,16 @@ if(values.verbose) {
 
 // TODO: run checks
 console.log('goodtogo: scanning project...');
+
+const results = [];
+const env = loadEnv(manifest.root); // load .env from project root
+
+if (manifest.files['.env.example']) {
+  const { requiredVars } = parseEnvExample(manifest.files['.env.example']);
+  results.push(...runEnvCheck(requiredVars, env));
+}
+
+// raw output for now, pretty reporter comes later
+for (const r of results) {
+  console.log(`[${r.status.toUpperCase()}] ${r.label}${r.detail ? ` — ${r.detail}` : ''}`);
+}
