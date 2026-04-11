@@ -52,8 +52,6 @@ async function main() {
     console.log(`found: ${Object.keys(manifest.files).join(', ')}`);
   }
 
-  // TODO: run checks
-  console.log('goodtogo: scanning project...');
 
   const results = [];
   const env = loadEnv(manifest.root); // load .env from project root
