@@ -1,4 +1,6 @@
 import { parseArgs } from 'util';
+import { detect } from './detect.js';
+
 
 const { values } = parseArgs({
   options: {
@@ -32,6 +34,12 @@ Options:
   -h, --help     Show this help
   `);
   process.exit(0);
+}
+
+const manifest = detect();
+if(values.verbose) {
+    console.log(`project root: ${manifest.root}`);
+    console.log(`found: ${Object.keys(manifest.files).join(', ')}`);
 }
 
 // TODO: run checks
