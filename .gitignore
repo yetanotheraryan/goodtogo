@@ -1,2 +1,6 @@
 node_modules/
 dist/
+.env.example
+.env 
+
+# added .env and .env.example just for testing it in own project dir initially
