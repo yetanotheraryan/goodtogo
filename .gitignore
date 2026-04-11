@@ -2,5 +2,5 @@ node_modules/
 dist/
 .env.example
 .env 
-
+docker-compose.yml
 # added .env and .env.example just for testing it in own project dir initially
