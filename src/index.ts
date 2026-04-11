@@ -4,14 +4,17 @@ import { parseEnvExample, loadEnv } from './parsers/env';
 import { runEnvCheck } from './checks/env.js';
 import { parseDockerCompose } from './parsers/dockerCompose.js';
 import { runPortCheck } from './checks/ports.js';
+import { parsePackageJson } from './parsers/packageJson.js';
+import { parseDockerfile } from './parsers/dockerfileParser.js';
+import { runRuntimeCheck } from './checks/runtime.js';
 
 const { values } = parseArgs({
   options: {
-    json:    { type: 'boolean', short: 'j' },
-    ci:      { type: 'boolean' },
+    json: { type: 'boolean', short: 'j' },
+    ci: { type: 'boolean' },
     verbose: { type: 'boolean', short: 'v' },
     version: { type: 'boolean', short: 'V' },
-    help:    { type: 'boolean', short: 'h' },
+    help: { type: 'boolean', short: 'h' },
   },
   strict: false,
 });
@@ -42,9 +45,9 @@ Options:
 async function main() {
   const manifest = detect();
 
-  if(values.verbose) {
-      console.log(`project root: ${manifest.root}`);
-      console.log(`found: ${Object.keys(manifest.files).join(', ')}`);
+  if (values.verbose) {
+    console.log(`project root: ${manifest.root}`);
+    console.log(`found: ${Object.keys(manifest.files).join(', ')}`);
   }
 
   // TODO: run checks
@@ -62,6 +65,28 @@ async function main() {
     const { ports } = parseDockerCompose(manifest.files['docker-compose.yml']);
     const portResults = await runPortCheck(ports);
     results.push(...portResults);
+  }
+
+  const runtimeRequirements = [];
+
+  if (manifest.files['package.json']) {
+    const { engines } = parsePackageJson(manifest.files['package.json']);
+    for (const [name, required] of Object.entries(engines)) {
+      runtimeRequirements.push({ name, required });
+    }
+  }
+
+  if (manifest.files['Dockerfile']) {
+    const { runtimes } = parseDockerfile(manifest.files['Dockerfile']);
+    for (const { name, version } of runtimes) {
+      // avoid duplicates if both package.json and Dockerfile mention node
+      const alreadyAdded = runtimeRequirements.some(r => r.name === name);
+      if (!alreadyAdded) runtimeRequirements.push({ name, required: version });
+    }
+  }
+
+  if (runtimeRequirements.length > 0) {
+    results.push(...runRuntimeCheck(runtimeRequirements));
   }
 
   // raw output for now, pretty reporter comes later
