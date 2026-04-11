@@ -3,4 +3,5 @@ dist/
 .env.example
 .env 
 docker-compose.yml
+Dockerfile
 # added .env and .env.example just for testing it in own project dir initially
