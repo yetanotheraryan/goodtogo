@@ -7,6 +7,8 @@ import { runPortCheck } from './checks/ports.js';
 import { parsePackageJson } from './parsers/packageJson.js';
 import { parseDockerfile } from './parsers/dockerfileParser.js';
 import { runRuntimeCheck } from './checks/runtime.js';
+import { prettyReport } from './reporter/pretty.js';
+import { jsonReport } from './reporter/json.js';
 
 const { values } = parseArgs({
   options: {
@@ -89,10 +91,16 @@ async function main() {
     results.push(...runRuntimeCheck(runtimeRequirements));
   }
 
-  // raw output for now, pretty reporter comes later
-  for (const r of results) {
-    console.log(`[${r.status.toUpperCase()}] ${r.label}${r.detail ? ` — ${r.detail}` : ''}`);
-    if (r.fix) console.log(`         → ${r.fix}`);
+  if (values.json) {
+    jsonReport(results);
+  } else {
+    prettyReport(results);
+  }
+
+  // --ci exit code
+  if (values.ci) {
+    const hasFailed = results.some(r => r.status === 'fail');
+    process.exit(hasFailed ? 1 : 0);
   }
 }
 
