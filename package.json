@@ -5,6 +5,12 @@
   "bin": {
     "goodtogo": "./bin/cli.js"
   },
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup"
+  },
   "keywords": [
     "cli",
     "devtools",
@@ -24,5 +30,9 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1",
+    "typescript": "^6.0.2"
   }
 }
