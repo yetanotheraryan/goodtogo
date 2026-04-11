@@ -1,3 +1,38 @@
-export function test(){
-    console.log("testfunc");
+import { parseArgs } from 'util';
+
+const { values } = parseArgs({
+  options: {
+    json:    { type: 'boolean', short: 'j' },
+    ci:      { type: 'boolean' },
+    verbose: { type: 'boolean', short: 'v' },
+    version: { type: 'boolean', short: 'V' },
+    help:    { type: 'boolean', short: 'h' },
+  },
+  strict: false,
+});
+
+if (values.version) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { version } = require('../package.json') as { version: string };
+  console.log(version);
+  process.exit(0);
 }
+
+if (values.help) {
+  console.log(`
+goodtogo — dev environment readiness checker
+
+Usage: goodtogo [options]
+
+Options:
+  -j, --json     Output results as JSON
+  --ci           Exit 1 on any failure (for CI pipelines)
+  -v, --verbose  Show extra detail
+  -V, --version  Print version
+  -h, --help     Show this help
+  `);
+  process.exit(0);
+}
+
+// TODO: run checks
+console.log('goodtogo: scanning project...');
