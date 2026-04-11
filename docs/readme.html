@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>goodtogo — dev environment readiness checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Berkeley+Mono&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #181818;
+    --border: #222222;
+    --border2: #2a2a2a;
+    --text: #e8e8e8;
+    --muted: #666666;
+    --dim: #333333;
+    --green: #4ade80;
+    --green-dim: #166534;
+    --red: #f87171;
+    --red-dim: #7f1d1d;
+    --yellow: #fbbf24;
+    --yellow-dim: #78350f;
+    --accent: #e8e8e8;
+    --mono: 'Berkeley Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  html { background: var(--bg); color: var(--text); font-family: var(--sans); }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 100px 0 80px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border2);
+    padding: 4px 10px;
+    border-radius: 2px;
+    margin-bottom: 32px;
+    letter-spacing: 0.05em;
+  }
+
+  .badge span { color: var(--green); }
+
+  h1 {
+    font-family: var(--sans);
+    font-size: clamp(52px, 8vw, 88px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--muted);
+  }
+
+  .tagline {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 480px;
+    margin-bottom: 48px;
+    font-weight: 400;
+  }
+
+  .install-box {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    overflow: hidden;
+    width: fit-content;
+  }
+
+  .install-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    padding: 12px 14px;
+    border-right: 1px solid var(--border2);
+    background: var(--surface2);
+    user-select: none;
+  }
+
+  .install-cmd {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    padding: 12px 20px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── TERMINAL ── */
+  .terminal-wrap {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .terminal {
+    background: #0d0d0d;
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+
+  .terminal-path {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  .terminal-body {
+    padding: 24px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  .t-prompt { color: var(--muted); }
+  .t-cmd { color: var(--text); }
+  .t-blank { display: block; height: 8px; }
+  .t-title { color: var(--text); font-weight: bold; letter-spacing: 0.05em; }
+
+  .t-pass { color: var(--green); }
+  .t-fail { color: var(--red); }
+  .t-warn { color: var(--yellow); }
+  .t-fix  { color: var(--muted); padding-left: 20px; }
+  .t-label { color: var(--text); }
+  .t-detail { color: var(--muted); }
+
+  .t-summary {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .t-sum-pass { color: var(--green); }
+  .t-sum-fail { color: var(--red); }
+  .t-sum-warn { color: var(--yellow); }
+  .t-sum-sep  { color: var(--dim); }
+
+  /* ── WHY ── */
+  .why-section {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .why-section h2 {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+    line-height: 1.1;
+  }
+
+  .why-section p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 560px;
+    font-weight: 400;
+  }
+
+  .why-section p strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* ── CHECKS TABLE ── */
+  .checks-section {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .checks-section h2 {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 40px;
+  }
+
+  .checks-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .check-card {
+    background: var(--surface);
+    padding: 28px;
+  }
+
+  .check-file {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--green);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .check-file::before {
+    content: '';
+    display: block;
+    width: 4px;
+    height: 4px;
+    background: var(--green);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .check-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .check-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  /* ── FLAGS ── */
+  .flags-section {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .flags-section h2 {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 40px;
+  }
+
+  .flags-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .flag-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background: var(--surface);
+    padding: 16px 24px;
+  }
+
+  .flag-name {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    min-width: 140px;
+    flex-shrink: 0;
+  }
+
+  .flag-desc {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    padding: 48px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-left {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .footer-right {
+    display: flex;
+    gap: 20px;
+  }
+
+  .footer-right a {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+  }
+
+  .footer-right a:hover { color: var(--text); }
+
+  /* ── COMING SOON ── */
+  .coming-section {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .coming-section h2 {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 40px;
+  }
+
+  .coming-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .coming-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .coming-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    border: 1px solid var(--border2);
+    padding: 2px 7px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ── ANIMATE ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero > * {
+    animation: fadeUp 0.5s ease both;
+  }
+  .hero > *:nth-child(1) { animation-delay: 0.05s; }
+  .hero > *:nth-child(2) { animation-delay: 0.12s; }
+  .hero > *:nth-child(3) { animation-delay: 0.19s; }
+  .hero > *:nth-child(4) { animation-delay: 0.26s; }
+
+  /* cursor blink */
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  .cursor {
+    display: inline-block;
+    width: 7px;
+    height: 13px;
+    background: var(--muted);
+    vertical-align: middle;
+    animation: blink 1.1s step-end infinite;
+    margin-left: 2px;
+  }
+
+  @media (max-width: 560px) {
+    .checks-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 48px; }
+    .footer { flex-direction: column; gap: 16px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="badge"><span>v0.1.0</span> · MIT · zero runtime deps</div>
+    <h1>good<em>to</em><br>go.</h1>
+    <p class="tagline">
+      Zero-config dev environment readiness checker. Scans your project and verifies services, ports, env vars, and runtime versions — before you hit cryptic errors.
+    </p>
+    <div class="install-box">
+      <span class="install-label">$</span>
+      <span class="install-cmd">npx goodtogo</span>
+    </div>
+  </section>
+
+  <!-- TERMINAL DEMO -->
+  <section class="terminal-wrap">
+    <div class="section-label">// output</div>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="terminal-path">~/projects/myapp</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="t-prompt">$ </span><span class="t-cmd">npx goodtogo</span></div>
+        <span class="t-blank"></span>
+        <div class="t-title">  goodtogo</div>
+        <span class="t-blank"></span>
+        <div><span class="t-pass">  ✓ </span><span class="t-label">node runtime &nbsp;&nbsp;&nbsp;&nbsp;</span><span class="t-detail">— v20.11.0 satisfies >=18</span></div>
+        <div><span class="t-pass">  ✓ </span><span class="t-label">port 5432 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="t-detail">— port is occupied, service is up</span></div>
+        <div><span class="t-fail">  ✗ </span><span class="t-label">port 6379 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="t-detail">— nothing is listening on this port</span></div>
+        <div class="t-fix">→ Run: docker compose up -d redis</div>
+        <div><span class="t-pass">  ✓ </span><span class="t-label">DATABASE_URL &nbsp;&nbsp;&nbsp;</span><span class="t-detail">— set</span></div>
+        <div><span class="t-fail">  ✗ </span><span class="t-label">JWT_SECRET &nbsp;&nbsp;&nbsp;&nbsp;</span><span class="t-detail">— not set in .env or environment</span></div>
+        <div class="t-fix">→ Add JWT_SECRET=... to your .env file</div>
+        <div><span class="t-warn">  ⚠ </span><span class="t-label">REDIS_URL &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="t-detail">— set but empty</span></div>
+        <div class="t-fix">→ Set a value for REDIS_URL in your .env file</div>
+        <span class="t-blank"></span>
+        <div class="t-summary">
+          <span>&nbsp;&nbsp;</span>
+          <span class="t-sum-pass">3 passed</span>
+          <span class="t-sum-sep">·</span>
+          <span class="t-sum-fail">2 failed</span>
+          <span class="t-sum-sep">·</span>
+          <span class="t-sum-warn">1 warning</span>
+        </div>
+        <span class="t-blank"></span>
+        <div><span class="t-prompt">$ </span><span class="cursor"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="why-section">
+    <h2>stop wasting time<br>on broken environments.</h2>
+    <p>
+      You clone a repo. You run <strong>npm run dev</strong>. It crashes with some obscure error. You spend 20 minutes figuring out Redis isn't running, a <strong>.env</strong> key is missing, and your Node version is wrong. <strong>goodtogo</strong> catches all of that in one shot, before you even start.
+    </p>
+  </section>
+
+  <!-- CHECKS -->
+  <section class="checks-section">
+    <h2>what gets checked.</h2>
+    <div class="checks-grid">
+      <div class="check-card">
+        <div class="check-file">.env.example</div>
+        <h3>Environment variables</h3>
+        <p>Reads required keys from <code>.env.example</code>. Checks your <code>.env</code> and <code>process.env</code>. Reports missing or empty vars with a fix hint.</p>
+      </div>
+      <div class="check-card">
+        <div class="check-file">docker-compose.yml</div>
+        <h3>Port availability</h3>
+        <p>Extracts host port mappings and probes each one. A free port means a service isn't running. You'll know immediately which one.</p>
+      </div>
+      <div class="check-card">
+        <div class="check-file">package.json</div>
+        <h3>Node / npm version</h3>
+        <p>Reads the <code>engines</code> field and compares against your installed runtime. Catches version mismatches before they cause weird bugs.</p>
+      </div>
+      <div class="check-card">
+        <div class="check-file">Dockerfile</div>
+        <h3>Runtime versions</h3>
+        <p>Parses <code>FROM</code> statements to detect required runtimes — Node, Go, Python, Java. Shells out to verify what's actually installed.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLAGS -->
+  <section class="flags-section">
+    <h2>flags.</h2>
+    <div class="flags-list">
+      <div class="flag-row">
+        <span class="flag-name">--ci</span>
+        <span class="flag-desc">Exit 1 on any failure. Drop into Makefile, pre-commit, or GitHub Actions.</span>
+      </div>
+      <div class="flag-row">
+        <span class="flag-name">--json, -j</span>
+        <span class="flag-desc">Machine-readable JSON output. Pipe into other tools.</span>
+      </div>
+      <div class="flag-row">
+        <span class="flag-name">--verbose, -v</span>
+        <span class="flag-desc">Show detail on passing checks too, not just failures.</span>
+      </div>
+      <div class="flag-row">
+        <span class="flag-name">--version, -V</span>
+        <span class="flag-desc">Print the installed version.</span>
+      </div>
+      <div class="flag-row">
+        <span class="flag-name">--help, -h</span>
+        <span class="flag-desc">Show help.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMING SOON -->
+  <section class="coming-section">
+    <h2>coming in v0.2.0.</h2>
+    <div class="coming-list">
+      <div class="coming-item">
+        <span class="coming-tag">v0.2.0</span>
+        Service check — verify containers are running via docker ps
+      </div>
+      <div class="coming-item">
+        <span class="coming-tag">v0.2.0</span>
+        Makefile target detection
+      </div>
+      <div class="coming-item">
+        <span class="coming-tag">v0.3.0</span>
+        --fix flag — attempt to auto-fix common issues
+      </div>
+      <div class="coming-item">
+        <span class="coming-tag">v0.3.0</span>
+        Watch mode — re-run checks on file change
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-left">goodtogo · MIT · by yetanotheraryan</div>
+    <div class="footer-right">
+      <a href="https://github.com/yetanotheraryan/goodtogo">github</a>
+      <a href="https://npmjs.com/package/goodtogo">npm</a>
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>
