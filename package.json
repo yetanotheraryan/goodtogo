@@ -1,6 +1,6 @@
 {
   "name": "goodtogo",
-  "version": "0.0.1",
+  "version": "0.0.3",
   "description": "Zero-config dev environment readiness checker. Scans your project and verifies services, ports, env vars, and runtime versions before you hit cryptic errors.",
   "bin": {
     "goodtogo": "./bin/cli.js"

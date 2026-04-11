@@ -47,10 +47,10 @@ Options:
 async function main() {
   const manifest = detect();
 
-  if (values.verbose) {
-    console.log(`project root: ${manifest.root}`);
-    console.log(`found: ${Object.keys(manifest.files).join(', ')}`);
-  }
+  // if (values.verbose) {
+  //   console.log(`project root: ${manifest.root}`);
+  //   console.log(`found: ${Object.keys(manifest.files).join(', ')}`);
+  // }
 
 
   const results = [];
